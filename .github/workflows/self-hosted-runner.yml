@@ -28,9 +28,14 @@ jobs:
           Write-Host "=== Tools (demands analog) ==="
           git --version
           $py = "C:\Users\Misha\AppData\Local\Programs\Python\Python314\python.exe"
-          if (Test-Path $py) {
-            & $py --version
-            & $py -m pip --version
-          } else {
-            Write-Host "Python not found at $py"
+          try {
+            if (Test-Path -LiteralPath $py -ErrorAction Stop) {
+              & $py --version
+              & $py -m pip --version
+            } else {
+              Write-Host "Python not found at $py"
+            }
+          } catch {
+            Write-Host "Python: not accessible to the runner service account (NETWORK SERVICE)."
+            Write-Host "To show Python here, run the runner under your user account instead of a service."
           }
