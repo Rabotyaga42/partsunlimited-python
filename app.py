@@ -14,7 +14,7 @@ app = Flask(__name__)
 @app.route("/")
 def home():
     return jsonify({
-        "app": "Parts Unlimited (Python) v2",
+        "app": "Parts Unlimited (Python)",
         "product_count": len(store.PRODUCTS),
     })
 
