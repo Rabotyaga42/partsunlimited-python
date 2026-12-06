@@ -16,16 +16,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Показать возможности агента (capabilities)
+      - name: Show agent capabilities
         shell: powershell
         run: |
-          Write-Host "=== Системные возможности (capabilities) ==="
-          Write-Host "Имя машины : $env:COMPUTERNAME"
-          Write-Host "Имя раннера: $env:RUNNER_NAME"
-          Write-Host "ОС         : $([System.Environment]::OSVersion.VersionString)"
-          Write-Host "Workspace  : $env:GITHUB_WORKSPACE"
+          Write-Host "=== System capabilities ==="
+          Write-Host "Machine   : $env:COMPUTERNAME"
+          Write-Host "Runner    : $env:RUNNER_NAME"
+          Write-Host "OS        : $([System.Environment]::OSVersion.VersionString)"
+          Write-Host "Workspace : $env:GITHUB_WORKSPACE"
           Write-Host ""
-          Write-Host "=== Инструменты (аналог demands) ==="
+          Write-Host "=== Tools (demands analog) ==="
           git --version
-          python --version
-          pip --version
+          $py = "C:\Users\Misha\AppData\Local\Programs\Python\Python314\python.exe"
+          if (Test-Path $py) {
+            & $py --version
+            & $py -m pip --version
+          } else {
+            Write-Host "Python not found at $py"
+          }
