@@ -1,0 +1,72 @@
+# =====================================================================
+#  Аналог темы 4.2: «CI/CD как код с помощью YAML» (несколько стадий)
+#  Azure Pipelines YAML (stages)  ->  GitHub Actions jobs (Python)
+# ---------------------------------------------------------------------
+#  Azure DevOps                    GitHub Actions
+#  ------------------------------- ---------------------------------
+#  stages: Build / Deploy          jobs: build / deploy (needs: build)
+#  PublishBuildArtifacts (drop)    actions/upload-artifact
+#  DownloadBuildArtifacts (drop)   actions/download-artifact
+#  AzureRmWebAppDeployment         демо-развёртывание + smoke-тест
+# =====================================================================
+
+name: CI/CD (Parts Unlimited, Python)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  # ---- Стадия Build --------------------------------------------------
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Test (юнит-тесты)
+        run: python -m pytest -v
+
+      - name: Publish artifact (drop)
+        uses: actions/upload-artifact@v4
+        with:
+          name: drop
+          path: |
+            app.py
+            store.py
+            requirements.txt
+
+  # ---- Стадия Deploy ------------------------------------------------
+  deploy:
+    needs: build                 # зависит от стадии Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact (drop)
+        uses: actions/download-artifact@v4
+        with:
+          name: drop
+          path: drop
+
+      - name: Install dependencies (на целевом окружении)
+        run: pip install -r drop/requirements.txt
+
+      - name: Deploy & smoke test (развёртывание и проверка)
+        run: |
+          cd drop
+          python -c "from app import app; c = app.test_client(); r = c.get('/'); print('SMOKE TEST:', r.status_code, r.get_json())"
+
+          # ==== Реальное развёртывание на хостинг (когда появится доступ): ====
+          # - uses: azure/webapps-deploy@v2
+          #   with:
+          #     app-name: pul-python-studentXXX
+          #     publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          #     package: drop

@@ -1,0 +1,54 @@
+# =====================================================================
+#  Аналог темы 4.1: «Включение непрерывной интеграции» (CI-сборка)
+#  Azure Pipelines (Build)  ->  GitHub Actions workflow (Python)
+# ---------------------------------------------------------------------
+#  Azure DevOps                      GitHub Actions
+#  --------------------------------- ---------------------------------
+#  Azure Repos (исходники)           actions/checkout
+#  Microsoft-hosted агент            runs-on: ubuntu-latest
+#  NuGet restore / install deps      pip install -r requirements.txt
+#  Visual Studio Build (компиляция)  python -m compileall (проверка кода)
+#  Visual Studio Test                python -m pytest
+#  PublishBuildArtifacts (drop)      actions/upload-artifact (drop)
+#  Enable continuous integration     on: push
+# =====================================================================
+
+name: CI Build (Parts Unlimited, Python)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout (получить исходный код)
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies (восстановить зависимости)
+        run: pip install -r requirements.txt
+
+      - name: Build (проверка синтаксиса)
+        run: python -m compileall -q app.py store.py
+
+      - name: Test (юнит-тесты)
+        run: python -m pytest -v
+
+      - name: Publish artifact (артефакт "drop")
+        uses: actions/upload-artifact@v4
+        with:
+          name: drop
+          path: |
+            app.py
+            store.py
+            requirements.txt

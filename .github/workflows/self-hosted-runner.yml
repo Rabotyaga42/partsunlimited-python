@@ -1,0 +1,31 @@
+# =====================================================================
+#  Аналог темы 4.0: «Настройка агента для сборочной линии»
+#  Self-hosted Azure Pipelines agent  ->  Self-hosted GitHub Actions runner
+#  Демонстрирует «возможности» агента (capabilities), как в задаче 4 темы 4.0.
+# =====================================================================
+
+name: Self-hosted agent check (Python)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  agent-check:
+    runs-on: self-hosted          # выполняется на вашем self-hosted runner
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Показать возможности агента (capabilities)
+        shell: pwsh
+        run: |
+          Write-Host "=== Системные возможности (capabilities) ==="
+          Write-Host "Имя машины : $env:COMPUTERNAME"
+          Write-Host "Имя раннера: $env:RUNNER_NAME"
+          Write-Host "ОС         : $([System.Environment]::OSVersion.VersionString)"
+          Write-Host "Workspace  : $env:GITHUB_WORKSPACE"
+          Write-Host ""
+          Write-Host "=== Инструменты (аналог demands) ==="
+          git --version
+          python --version
+          pip --version
